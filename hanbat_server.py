@@ -52,14 +52,28 @@ HTML_PAGE = r"""<!DOCTYPE html>
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-around;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .summary .label { font-size: 12px; color: var(--muted); }
-    .summary .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .summary .val { font-size: 22px; font-weight: 800; margin-top: 3px; }
+    .course-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .course-box .tag { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .course-box .cname { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .course-box .ctime { font-size: 12px; color: var(--primary-dark); margin-top: 2px; }
     .actions { display: flex; gap: 8px; margin-bottom: 12px; }
     button {
       border: none;
@@ -72,7 +86,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .btn-primary { background: var(--primary); color: #fff; flex: 1; }
     .btn-primary:active { background: var(--primary-dark); }
     .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 8px 10px; font-size: 13px; border-radius: 10px; }
+    .btn-sm { padding: 8px 11px; font-size: 13px; border-radius: 10px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -86,8 +100,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .info { flex: 1; min-width: 0; }
     .title { font-size: 16px; font-weight: 700; }
-    .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .status { font-size: 13px; margin-top: 6px; color: var(--primary-dark); word-break: break-word; }
+    .status { font-size: 13px; margin-top: 5px; color: var(--primary-dark); word-break: break-word; }
     .status.err { color: var(--danger); }
     .row-btns { display: flex; align-items: center; gap: 6px; }
     .btn-apply {
@@ -111,17 +124,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       padding: 6px 6px;
       font-size: 14px;
     }
-    .backup-bar {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-    }
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.45;
-    }
+    .backup-bar { display: flex; gap: 8px; margin-top: 16px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.4);
       display: none; align-items: flex-end; justify-content: center; z-index: 50;
@@ -144,12 +148,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .course-row { display: flex; gap: 8px; }
     .course-row input { flex: 1; }
-    .course-preview {
-      font-size: 12px;
-      color: var(--primary-dark);
-      margin-top: 5px;
-      min-height: 16px;
-    }
+    .course-preview { font-size: 12px; color: var(--primary-dark); margin-top: 5px; min-height: 16px; }
   </style>
 </head>
 <body>
@@ -168,6 +167,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <div class="label">접수 완료</div>
         <div class="val" id="countDone">0 / 10</div>
       </div>
+    </div>
+
+    <!-- 공통 신청 강좌 설정 -->
+    <div class="course-box">
+      <div style="flex:1;min-width:0;">
+        <div class="tag">공통 신청 강좌 (전체 계정 동일 적용)</div>
+        <div class="cname" id="globalCourseTitle">초급_06:10 (코드 00008)</div>
+        <div class="ctime" id="globalCourseSub">06:10 ~ 07:00 / 월화목금 · 성인</div>
+      </div>
+      <button class="btn-edit" id="btnEditCourse">변경</button>
     </div>
 
     <div class="actions">
@@ -200,27 +209,38 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <input id="inId" autocapitalize="none" autocorrect="off" placeholder="아이디" />
       </div>
       <div class="field">
-        <label id="pwLabel">비밀번호</label>
+        <label>비밀번호</label>
         <input id="inPw" type="password" placeholder="비밀번호" />
       </div>
+      <div class="actions">
+        <button class="btn-ghost" id="btnCancel" style="flex:1;">취소</button>
+        <button class="btn-primary" id="btnSave" style="flex:1;">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공통 강좌 변경 모달 -->
+  <div class="modal-backdrop" id="courseModal">
+    <div class="modal">
+      <h2 style="margin:0 0 14px;font-size:18px;">공통 신청 강좌 변경</h2>
       <div class="field">
-        <label>강좌 코드 (예: 00008 = 초급_06:10)</label>
+        <label>강좌 코드 (예: 00008)</label>
         <div class="course-row">
-          <input id="inClass" value="00008" placeholder="00008" />
+          <input id="inGlobalClass" value="00008" placeholder="00008" />
           <button type="button" class="btn-ghost btn-sm" id="btnLookup">강좌 확인</button>
         </div>
         <div class="course-preview" id="coursePreview"></div>
       </div>
       <div class="field">
         <label>대상</label>
-        <select id="inItem">
+        <select id="inGlobalItem">
           <option value="I000001">성인 (I000001)</option>
           <option value="I000002">청소년 (I000002)</option>
         </select>
       </div>
       <div class="actions">
-        <button class="btn-ghost" id="btnCancel" style="flex:1;">취소</button>
-        <button class="btn-primary" id="btnSave" style="flex:1;">저장</button>
+        <button class="btn-ghost" id="btnCourseCancel" style="flex:1;">취소</button>
+        <button class="btn-primary" id="btnCourseSave" style="flex:1;">적용</button>
       </div>
     </div>
   </div>
@@ -242,21 +262,46 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   <script>
     const STORAGE_KEY = "hanbat_accounts_v1";
+    const COURSE_KEY = "hanbat_global_course_v1";
     const MAX = 10;
     let busy = false;
     let editIndex = -1;
 
-    function load() {
+    function loadAccounts() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
       catch { return []; }
     }
-    function save(arr) {
+    function saveAccounts(arr) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
       render();
     }
 
+    function loadCourse() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(COURSE_KEY) || "null");
+        if (saved && saved.classcd) return saved;
+      } catch {}
+      return {
+        classcd: "00008",
+        itemcd: "I000001",
+        name: "초급_06:10",
+        time: "06:10 ~ 07:00 / 월화목금"
+      };
+    }
+    function saveCourse(c) {
+      localStorage.setItem(COURSE_KEY, JSON.stringify(c));
+      render();
+    }
+
     function render() {
-      const arr = load();
+      const course = loadCourse();
+      document.getElementById("globalCourseTitle").textContent =
+        `${course.name || "강좌"} (코드 ${course.classcd})`;
+      const itemLabel = course.itemcd === "I000002" ? "청소년" : "성인";
+      document.getElementById("globalCourseSub").textContent =
+        `${course.time ? course.time + " · " : ""}${itemLabel}`;
+
+      const arr = loadAccounts();
       const done = arr.filter(a => a.done).length;
       document.getElementById("countTotal").textContent = `${arr.length} / ${MAX}`;
       document.getElementById("countDone").textContent = `${done} / ${arr.length || MAX}`;
@@ -265,18 +310,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
       const list = document.getElementById("list");
       list.innerHTML = "";
       if (arr.length === 0) {
-        list.innerHTML = `<div class="card"><div class="info"><div class="meta">위 "+ 계정 추가" 버튼을 눌러 가족 계정을 저장해 주세요.</div></div></div>`;
+        list.innerHTML = `<div class="card"><div class="info"><div class="status" style="color:var(--muted);margin:0;">위 "+ 계정 추가" 버튼을 눌러 가족 계정을 저장해 주세요.</div></div></div>`;
         return;
       }
 
       arr.forEach((acc, idx) => {
         const card = document.createElement("div");
         card.className = "card";
-        const courseText = acc.courseName ? `${acc.courseName} (${acc.classcd})` : `강좌 ${acc.classcd}`;
         card.innerHTML = `
           <div class="info">
             <div class="title">${idx + 1}. ${escapeHtml(acc.nick)} (${escapeHtml(acc.id)})</div>
-            <div class="meta">${escapeHtml(courseText)} · ${acc.itemcd === "I000002" ? "청소년" : "성인"}</div>
             <div class="status ${acc.err ? "err" : ""}">${escapeHtml(acc.status || "대기 중")}</div>
           </div>
           <div class="row-btns">
@@ -289,9 +332,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
         card.querySelector(".btn-apply").onclick = () => runApply(idx);
         card.querySelector(".btn-del").onclick = () => {
           if (!confirm(`${acc.nick} (${acc.id}) 계정을 삭제할까요?`)) return;
-          const next = load();
+          const next = loadAccounts();
           next.splice(idx, 1);
-          save(next);
+          saveAccounts(next);
         };
         list.appendChild(card);
       });
@@ -303,28 +346,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
       document.getElementById("inNick").value = "";
       document.getElementById("inId").value = "";
       document.getElementById("inPw").value = "";
-      document.getElementById("pwLabel").textContent = "비밀번호";
-      document.getElementById("inPw").placeholder = "비밀번호";
-      document.getElementById("inClass").value = "00008";
-      document.getElementById("inItem").value = "I000001";
-      document.getElementById("coursePreview").textContent = "초급_06:10 (06:10 ~ 07:00 / 월화목금)";
       document.getElementById("modal").classList.add("open");
     }
 
     function openEditModal(idx) {
-      const arr = load();
-      const acc = arr[idx];
+      const acc = loadAccounts()[idx];
       if (!acc) return;
       editIndex = idx;
       document.getElementById("modalTitle").textContent = "계정 정보 수정";
       document.getElementById("inNick").value = acc.nick || "";
       document.getElementById("inId").value = acc.id || "";
       document.getElementById("inPw").value = acc.pw || "";
-      document.getElementById("pwLabel").textContent = "비밀번호";
-      document.getElementById("inPw").placeholder = "비밀번호";
-      document.getElementById("inClass").value = acc.classcd || "00008";
-      document.getElementById("inItem").value = acc.itemcd || "I000001";
-      document.getElementById("coursePreview").textContent = acc.courseName || "";
       document.getElementById("modal").classList.add("open");
     }
 
@@ -336,25 +368,26 @@ HTML_PAGE = r"""<!DOCTYPE html>
         const data = await res.json();
         if (data.ok) {
           preview.textContent = `${data.name} (${data.time})`;
-          return `${data.name} · ${data.time}`;
+          return data;
         } else {
           preview.textContent = data.message || "강좌 정보를 찾지 못했습니다.";
-          return "";
+          return null;
         }
       } catch (e) {
         preview.textContent = "조회 오류: " + e.message;
-        return "";
+        return null;
       }
     }
 
     async function runApply(idx) {
       if (busy) return;
       busy = true;
-      const arr = load();
+      const arr = loadAccounts();
       const acc = arr[idx];
+      const course = loadCourse();
       arr[idx].status = "로그인 및 접수 중...";
       arr[idx].err = false;
-      save(arr);
+      saveAccounts(arr);
 
       try {
         const res = await fetch("/api/register", {
@@ -363,22 +396,22 @@ HTML_PAGE = r"""<!DOCTYPE html>
           body: JSON.stringify({
             user_id: acc.id,
             user_password: acc.pw,
-            classcd: acc.classcd,
-            itemcd: acc.itemcd
+            classcd: course.classcd,
+            itemcd: course.itemcd
           })
         });
         const data = await res.json();
-        const latest = load();
+        const latest = loadAccounts();
         latest[idx].done = !!data.ok;
         latest[idx].err = !data.ok;
         latest[idx].status = data.message || (data.ok ? "접수 완료" : "실패");
-        save(latest);
+        saveAccounts(latest);
       } catch (e) {
-        const latest = load();
+        const latest = loadAccounts();
         latest[idx].done = false;
         latest[idx].err = true;
         latest[idx].status = "서버 연결 오류: " + e.message;
-        save(latest);
+        saveAccounts(latest);
       } finally {
         busy = false;
         render();
@@ -391,56 +424,56 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     document.getElementById("btnOpenAdd").onclick = openAddModal;
     document.getElementById("btnCancel").onclick = () => document.getElementById("modal").classList.remove("open");
-    document.getElementById("btnLookup").onclick = () => {
-      const code = document.getElementById("inClass").value.trim();
-      if (code) lookupCourse(code);
-    };
     document.getElementById("btnReset").onclick = () => {
-      const arr = load().map(a => ({ ...a, done: false, err: false, status: "대기 중" }));
-      save(arr);
+      const arr = loadAccounts().map(a => ({ ...a, done: false, err: false, status: "대기 중" }));
+      saveAccounts(arr);
     };
-    document.getElementById("btnSave").onclick = async () => {
+    document.getElementById("btnSave").onclick = () => {
       const nick = document.getElementById("inNick").value.trim();
       const id = document.getElementById("inId").value.trim();
       const pw = document.getElementById("inPw").value;
-      const classcd = document.getElementById("inClass").value.trim() || "00008";
-      const itemcd = document.getElementById("inItem").value;
       if (!id || !pw) return alert("아이디와 비밀번호를 입력해 주세요.");
 
-      let courseName = document.getElementById("coursePreview").textContent;
-      if (!courseName || courseName.includes("조회") || courseName.includes("찾지")) {
-        courseName = await lookupCourse(classcd);
-      }
-
-      const arr = load();
+      const arr = loadAccounts();
       if (editIndex >= 0 && arr[editIndex]) {
-        arr[editIndex] = {
-          ...arr[editIndex],
-          nick: nick || id,
-          id,
-          pw,
-          classcd,
-          itemcd,
-          courseName: courseName || arr[editIndex].courseName || ""
-        };
+        arr[editIndex] = { ...arr[editIndex], nick: nick || id, id, pw };
       } else {
         if (arr.length >= MAX) return alert("최대 10개까지만 저장할 수 있습니다.");
-        arr.push({
-          nick: nick || id,
-          id,
-          pw,
-          classcd,
-          itemcd,
-          courseName: courseName || "",
-          done: false,
-          err: false,
-          status: "대기 중"
-        });
+        arr.push({ nick: nick || id, id, pw, done: false, err: false, status: "대기 중" });
       }
-      save(arr);
+      saveAccounts(arr);
       document.getElementById("modal").classList.remove("open");
     };
 
+    // 공통 강좌 변경 모달
+    document.getElementById("btnEditCourse").onclick = () => {
+      const c = loadCourse();
+      document.getElementById("inGlobalClass").value = c.classcd || "00008";
+      document.getElementById("inGlobalItem").value = c.itemcd || "I000001";
+      document.getElementById("coursePreview").textContent = c.name ? `${c.name} (${c.time})` : "";
+      document.getElementById("courseModal").classList.add("open");
+    };
+    document.getElementById("btnCourseCancel").onclick = () => {
+      document.getElementById("courseModal").classList.remove("open");
+    };
+    document.getElementById("btnLookup").onclick = () => {
+      const code = document.getElementById("inGlobalClass").value.trim();
+      if (code) lookupCourse(code);
+    };
+    document.getElementById("btnCourseSave").onclick = async () => {
+      const classcd = document.getElementById("inGlobalClass").value.trim() || "00008";
+      const itemcd = document.getElementById("inGlobalItem").value;
+      const info = await lookupCourse(classcd);
+      saveCourse({
+        classcd,
+        itemcd,
+        name: info ? info.name : `강좌 ${classcd}`,
+        time: info ? info.time : ""
+      });
+      document.getElementById("courseModal").classList.remove("open");
+    };
+
+    // 백업 복사 / 불러오기
     document.getElementById("btnExport").onclick = async () => {
       const raw = localStorage.getItem(STORAGE_KEY) || "[]";
       try {
@@ -461,7 +494,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       try {
         const parsed = JSON.parse(document.getElementById("inImport").value.trim());
         if (!Array.isArray(parsed)) throw new Error("형식이 올바르지 않습니다.");
-        save(parsed.slice(0, MAX));
+        saveAccounts(parsed.slice(0, MAX));
         document.getElementById("importModal").classList.remove("open");
         alert(`${Math.min(parsed.length, MAX)}개 계정을 불러왔습니다.`);
       } catch (e) {
@@ -523,7 +556,6 @@ def fetch_course_info(classcd: str) -> dict:
 def register_one_account(user_id: str, user_password: str, classcd: str, itemcd: str) -> dict:
     opener = make_opener()
     try:
-        # 1. 로그인 페이지에서 SecurityToken 획득
         with opener.open(f"{BASE_URL}/res/www/53", timeout=15) as resp:
             login_html = resp.read().decode("utf-8", errors="replace")
 
@@ -531,7 +563,6 @@ def register_one_account(user_id: str, user_password: str, classcd: str, itemcd:
         if not token:
             return {"ok": False, "message": "로그인 보안 토큰을 찾지 못했습니다."}
 
-        # 2. 로그인 요청
         login_data = urllib.parse.urlencode({
             "SecurityToken": token,
             "user_id": user_id,
@@ -544,7 +575,6 @@ def register_one_account(user_id: str, user_password: str, classcd: str, itemcd:
         if "/res/www/52" not in after_login_html and "로그아웃" not in after_login_html:
             return {"ok": False, "message": "로그인 실패 (아이디/비밀번호를 확인해 주세요)"}
 
-        # 3. 강좌 상세 페이지에서 SecurityToken 및 실수강자 memno 추출
         comcd = "DJSISEOL07"
         type_code = "R"
         read_url = f"{BASE_URL}/res/www/36?action=read&comcd={comcd}&classcd={classcd}&type={type_code}"
@@ -558,7 +588,6 @@ def register_one_account(user_id: str, user_password: str, classcd: str, itemcd:
         if not memno:
             return {"ok": False, "message": "실수강자 번호(memno)를 찾지 못했습니다. 신청 기간/대상을 확인해 주세요."}
 
-        # 4. 수강신청 POST
         apply_data = urllib.parse.urlencode({
             "url": f"?comcd={comcd}&classcd={classcd}&action=read&type={type_code}",
             "comcd": comcd,
@@ -584,7 +613,6 @@ def register_one_account(user_id: str, user_password: str, classcd: str, itemcd:
         return {"ok": False, "message": f"오류: {e}"}
 
     finally:
-        # 5. 로그아웃
         try:
             with opener.open(f"{BASE_URL}/res/www/52", timeout=10):
                 pass
