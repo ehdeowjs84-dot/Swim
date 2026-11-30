@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: hanbat-swim-helper
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python hanbat_server.py
