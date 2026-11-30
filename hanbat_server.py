@@ -598,7 +598,11 @@ def register_one_account(user_id: str, user_password: str, classcd: str, itemcd:
         with opener.open(req, timeout=15) as resp:
             after_login_html = resp.read().decode("utf-8", errors="replace")
 
-        if "/res/www/52" not in after_login_html and "로그아웃" not in after_login_html:
+        if "multiloginok" in after_login_html or "이미 로그인된 다른 기기가 있습니다" in after_login_html:
+            with opener.open(f"{BASE_URL}/res/www/53?action=multiloginok", timeout=15) as resp:
+                after_login_html = resp.read().decode("utf-8", errors="replace")
+
+        if "/res/www/52" not in after_login_html:
             return {"ok": False, "message": "로그인 실패 (아이디/비밀번호를 확인해 주세요)"}
 
         comcd = "DJSISEOL07"
