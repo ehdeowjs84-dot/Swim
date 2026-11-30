@@ -173,8 +173,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="course-box">
       <div style="flex:1;min-width:0;">
         <div class="tag">공통 신청 강좌 (전체 계정 동일 적용)</div>
-        <div class="cname" id="globalCourseTitle">초급_06:10 (코드 00008)</div>
-        <div class="ctime" id="globalCourseSub">06:10 ~ 07:00 / 월화목금 · 성인</div>
+        <div class="cname" id="globalCourseTitle">마스터2_09:10 (코드 00071)</div>
+        <div class="ctime" id="globalCourseSub">09:10 ~ 10:00 / 월화목금 · 성인</div>
       </div>
       <button class="btn-edit" id="btnEditCourse">변경</button>
     </div>
@@ -224,9 +224,27 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="modal">
       <h2 style="margin:0 0 14px;font-size:18px;">공통 신청 강좌 변경</h2>
       <div class="field">
-        <label>강좌 코드 (예: 00008)</label>
+        <label>한밭수영장 강좌 선택</label>
+        <select id="inPresetCourse">
+          <option value="">-- 목록에서 선택 (또는 아래에 코드 직접 입력) --</option>
+          <option value="00071">마스터2_09:10 (09:10~10:00 · 월화목금 · 정원 35)</option>
+          <option value="00041">마스터1_09:10 (09:10~10:00 · 월화목금)</option>
+          <option value="00068">교정2_09:10 (09:10~10:00 · 월화목금)</option>
+          <option value="00029">교정1_09:10 (09:10~10:00 · 월화목금)</option>
+          <option value="00019">상급_09:10 (09:10~10:00 · 월화목금)</option>
+          <option value="00020">중급_09:10 (09:10~10:00 · 월화목금)</option>
+          <option value="00009">초급_09:10 (09:10~10:00 · 월화목금)</option>
+          <option value="00072">마스터2_10:10 (10:10~11:00 · 월화목금)</option>
+          <option value="00040">마스터1_10:10 (10:10~11:00 · 월화목금)</option>
+          <option value="00008">초급_06:10 (06:10~07:00 · 월화목금)</option>
+          <option value="00006">마스터2_06:10 (06:10~07:00 · 월화목금)</option>
+          <option value="00035">마스터2_07:10 (07:10~08:00 · 월화목금)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>강좌 코드 (직접 입력 가능)</label>
         <div class="course-row">
-          <input id="inGlobalClass" value="00008" placeholder="00008" />
+          <input id="inGlobalClass" value="00071" placeholder="00071" />
           <button type="button" class="btn-ghost btn-sm" id="btnLookup">강좌 확인</button>
         </div>
         <div class="course-preview" id="coursePreview"></div>
@@ -282,10 +300,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
         if (saved && saved.classcd) return saved;
       } catch {}
       return {
-        classcd: "00008",
+        classcd: "00071",
         itemcd: "I000001",
-        name: "초급_06:10",
-        time: "06:10 ~ 07:00 / 월화목금"
+        name: "마스터2_09:10",
+        time: "09:10 ~ 10:00 / 월화목금"
       };
     }
     function saveCourse(c) {
@@ -448,10 +466,18 @@ HTML_PAGE = r"""<!DOCTYPE html>
     // 공통 강좌 변경 모달
     document.getElementById("btnEditCourse").onclick = () => {
       const c = loadCourse();
-      document.getElementById("inGlobalClass").value = c.classcd || "00008";
+      document.getElementById("inGlobalClass").value = c.classcd || "00071";
+      document.getElementById("inPresetCourse").value = c.classcd || "";
       document.getElementById("inGlobalItem").value = c.itemcd || "I000001";
       document.getElementById("coursePreview").textContent = c.name ? `${c.name} (${c.time})` : "";
       document.getElementById("courseModal").classList.add("open");
+    };
+    document.getElementById("inPresetCourse").onchange = (e) => {
+      const val = e.target.value;
+      if (val) {
+        document.getElementById("inGlobalClass").value = val;
+        lookupCourse(val);
+      }
     };
     document.getElementById("btnCourseCancel").onclick = () => {
       document.getElementById("courseModal").classList.remove("open");
@@ -461,7 +487,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       if (code) lookupCourse(code);
     };
     document.getElementById("btnCourseSave").onclick = async () => {
-      const classcd = document.getElementById("inGlobalClass").value.trim() || "00008";
+      const classcd = document.getElementById("inGlobalClass").value.trim() || "00071";
       const itemcd = document.getElementById("inGlobalItem").value;
       const info = await lookupCourse(classcd);
       saveCourse({
@@ -668,7 +694,7 @@ class Handler(BaseHTTPRequestHandler):
                 result = register_one_account(
                     user_id=payload.get("user_id", ""),
                     user_password=payload.get("user_password", ""),
-                    classcd=payload.get("classcd", "00008"),
+                    classcd=payload.get("classcd", "00071"),
                     itemcd=payload.get("itemcd", "I000001"),
                 )
             except Exception as e:
