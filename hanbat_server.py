@@ -321,6 +321,8 @@ def extract_input_value(name: str, html: str) -> str | None:
 def register_one_account(user_id: str, user_password: str, classcd: str, itemcd: str) -> dict:
     cj = http.cookiejar.CookieJar()
     ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
     opener = urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(cj),
         urllib.request.HTTPSHandler(context=ctx),
